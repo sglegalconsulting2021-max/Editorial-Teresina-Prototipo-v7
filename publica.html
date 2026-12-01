@@ -29,7 +29,7 @@
 <div class="f"><label for="r">Breve presentación o resumen *</label><textarea id="r" required></textarea></div>
 <label class="check" style="background:#e9dfcd;padding:14px;border-radius:6px"><input type="checkbox" id="adj" required> <span><strong>Importante:</strong> al pulsar el botón se abrirá un correo ya redactado para la editorial. Antes de enviarlo, <strong>adjunta tu manuscrito</strong> en PDF o Word.</span></label>
 <label class="check" style="margin-top:12px"><input type="checkbox" required> He leído la <a href="privacidad.html">política de privacidad</a> y acepto el tratamiento de mis datos para valorar la propuesta.</label>
-<button class="btn primary" type="submit" style="margin-top:18px;width:100%">Preparar el correo con mi propuesta</button>
+<p style="margin:18px 0 8px;font-weight:600">Preparar el correo con mi propuesta:</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn primary" type="submit" name="via" value="gmail" style="flex:1 1 200px">Abrir en Gmail</button><button class="btn" type="submit" name="via" value="mail" style="flex:1 1 200px">Abrir en mi programa de correo</button></div><p class="muted" style="font-size:13px;margin:8px 0 0">Si usas Outlook, Hotmail, Yahoo, Apple Mail o el correo de tu empresa, elige «Abrir en mi programa de correo».</p>
 <p class="muted" style="font-size:14px;margin:12px 0 0">Si no se abre tu correo, escríbenos a <a href="mailto:editorialteresina@gmail.com">editorialteresina@gmail.com</a> con el manuscrito adjunto.</p>
 </form>
 </div></section>
@@ -48,6 +48,6 @@
 <script src="assets/tienda.js"></script>
 <script>{const f=document.getElementById('pubform');f.addEventListener('submit',e=>{e.preventDefault();if(!f.reportValidity())return;const v=id=>document.getElementById(id).value.trim();const g=document.getElementById('g');const gen=g.selectedIndex>0?g.value:'No especificado';
 const asunto='Manuscrito propuesto_'+v('ti')+'_'+v('n');const cuerpo='Hola, equipo de Editorial Teresina:\n\nOs envío una propuesta de publicación:\n\n- Título de la obra: '+v('ti')+'\n- Autor/a: '+v('n')+'\n- Correo de contacto: '+v('e')+'\n- Género: '+gen+'\n\nPresentación o resumen:\n'+v('r')+'\n\n---\n(Adjunto mi manuscrito en este correo.)';
-window.open('https://mail.google.com/mail/?view=cm&fs=1&to=editorialteresina%40gmail.com&su='+encodeURIComponent(asunto)+'&body='+encodeURIComponent(cuerpo),'_blank')})}</script>
+const via=(e.submitter&&e.submitter.value)||'gmail';if(via==='mail'){location.href='mailto:editorialteresina@gmail.com?subject='+encodeURIComponent(asunto)+'&body='+encodeURIComponent(cuerpo)}else{window.open('https://mail.google.com/mail/?view=cm&fs=1&to=editorialteresina%40gmail.com&su='+encodeURIComponent(asunto)+'&body='+encodeURIComponent(cuerpo),'_blank')}})}</script>
 </body>
 </html>
