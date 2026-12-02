@@ -12,8 +12,11 @@ const lsSet=c=>{mem=c;try{localStorage.setItem(K,JSON.stringify(c))}catch(e){}ba
 let booksP=null;
 const books=()=>booksP||(booksP=(async()=>{const c=ss.get('et_libros');if(c){try{const o=JSON.parse(c);if(Date.now()-o.t<300000)return o.d}catch(e){}}
  const q='*[_type in ["book","libro"]] | order(title asc){title,"slug":slug.current,price,collection,status,isbn,pages,binding,dimensions,publicationDate,synopsis,"cover":cover.asset._ref,"coverUrl":cover.asset->url,"authors":authors[]->name}';
- const r=await fetch('https://'+PID+'.apicdn.sanity.io/v2023-01-01/data/query/'+DS+'?query='+encodeURIComponent(q));const j=await r.json();
- const d=(j.result||[]).filter(b=>b.slug).map(b=>Object.assign(b,{title:(b.title||'').trim(),authors:(b.authors||[]).filter(Boolean)}));ss.set('et_libros',JSON.stringify({t:Date.now(),d}));return d})());
+ // Si Sanity no responde (o tarda más de 8 s), se usa la copia de seguridad del catálogo incluida en la web.
+ const tryJson=async(u,ms)=>{const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw new Error('http '+r.status);return await r.json()}finally{clearTimeout(t)}};
+ let raw=null;try{const j=await tryJson('https://'+PID+'.apicdn.sanity.io/v2023-01-01/data/query/'+DS+'?query='+encodeURIComponent(q),8000);if(Array.isArray(j.result)&&j.result.length)raw=j.result}catch(e){}
+ let respaldo=false;if(!raw){raw=await tryJson('/assets/catalogo-respaldo.json',8000);respaldo=true}
+ const d=(raw||[]).filter(b=>b.slug).map(b=>Object.assign(b,{title:(b.title||'').trim(),authors:(b.authors||[]).filter(Boolean)}));if(!respaldo)ss.set('et_libros',JSON.stringify({t:Date.now(),d}));return d})().catch(e=>{booksP=null;throw e}));
 const bySlug=async s=>(await books()).find(b=>b.slug===s);
 const price=b=>typeof b.price==='number'&&b.price>0?b.price:0;
 const buyable=b=>(b.status==='preventa'||b.status==='disponible')&&price(b)>0;
