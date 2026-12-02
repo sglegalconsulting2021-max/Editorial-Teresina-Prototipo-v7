@@ -30,8 +30,22 @@ module.exports = async (req, res) => {
 
   const query = '*[_type in ["book","libro"] && slug.current in $slugs]{title,"slug":slug.current,price,status}';
   const url = `https://${PID}.api.sanity.io/v2023-01-01/data/query/${DS}?query=${encodeURIComponent(query)}&%24slugs=${encodeURIComponent(JSON.stringify(slugs))}`;
-  let books;
-  try { books = (await (await fetch(url)).json()).result || []; } catch (e) { return res.status(502).json({ error: 'catalogo-no-disponible' }); }
+  // Precios desde Sanity; si no responde, desde la copia de seguridad del catálogo publicada con la web.
+  const getJson = async (u, ms) => {
+    const c = new AbortController(); const t = setTimeout(() => c.abort(), ms);
+    try { const r = await fetch(u, { signal: c.signal }); if (!r.ok) throw new Error('http ' + r.status); return await r.json(); }
+    finally { clearTimeout(t); }
+  };
+  let books = null;
+  try { const j = await getJson(url, 8000); if (Array.isArray(j.result) && j.result.length) books = j.result; } catch (e) { console.error('Sanity:', e.message); }
+  if (!books) {
+    try {
+      const host = String(req.headers['x-forwarded-host'] || req.headers.host || 'www.editorialteresina.es').split(',')[0].trim();
+      const all = await getJson(`https://${host}/assets/catalogo-respaldo.json`, 8000);
+      books = (Array.isArray(all) ? all : []).filter(b => b && slugs.includes(b.slug));
+      console.error('Catálogo: usando copia de seguridad');
+    } catch (e) { return res.status(502).json({ error: 'catalogo-no-disponible' }); }
+  }
 
   const site = (process.env.SITE_URL || 'https://editorialteresina.es').replace(/\/$/, '');
   const p = new URLSearchParams();
