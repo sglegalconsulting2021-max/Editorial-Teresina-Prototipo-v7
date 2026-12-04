@@ -12,6 +12,6 @@ module.exports = (req, res) => {
     iban: iban.replace(/\s+/g, '').replace(/(.{4})/g, '$1 ').trim(),
     titular: (process.env.BANK_TITULAR || 'Editorial Teresina SCP').trim(),
     bic: (process.env.BANK_BIC || '').trim() || null,
-    email: 'pedidoseditorialteresina@gmail.com'
+    email: 'editorialteresina@gmail.com'
   }));
 };
