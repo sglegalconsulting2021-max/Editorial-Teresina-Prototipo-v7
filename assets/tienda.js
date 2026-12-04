@@ -21,8 +21,12 @@ const bySlug=async s=>(await books()).find(b=>b.slug===s);
 const price=b=>typeof b.price==='number'&&b.price>0?b.price:0;
 const buyable=b=>(b.status==='preventa'||b.status==='disponible')&&price(b)>0;
 const author=b=>b.authors&&b.authors.length?b.authors.join(', '):'';
-const realCover=b=>b.coverUrl&&b.cover&&b.cover.indexOf(PORTADA_PROVISIONAL)!==0;
-const cover=(b,w,h,big)=>{const t=esc(b.title);if(realCover(b))return '<img src="'+esc(b.coverUrl)+'?w='+(w*2)+'&fit=max&auto=format" alt="Portada de '+t+'" width="'+w+'" height="'+h+'" loading="lazy" style="width:'+w+'px;height:'+h+'px;object-fit:cover;box-shadow:0 14px 24px rgba(23,23,23,.22)">';
+// Portadas definitivas servidas desde la web mientras no se suban a Sanity.
+const PORTADAS_WEB={'la-odisea':'/assets/portadas/la-odisea.jpg','de-amicitia-de-senectute':'/assets/portadas/de-amicitia-de-senectute.jpg'};
+const sanityCover=b=>b.coverUrl&&b.cover&&b.cover.indexOf(PORTADA_PROVISIONAL)!==0;
+const realCover=b=>!!(PORTADAS_WEB[b.slug]||sanityCover(b));
+const coverSrc=(b,w)=>sanityCover(b)?b.coverUrl+'?w='+w+'&fit=max&auto=format':PORTADAS_WEB[b.slug];
+const cover=(b,w,h,big)=>{const t=esc(b.title);if(realCover(b))return '<img src="'+esc(coverSrc(b,w*2))+'" alt="Portada de '+t+'" width="'+w+'" height="'+h+'" loading="lazy" style="width:'+w+'px;height:'+h+'px;object-fit:cover;box-shadow:0 14px 24px rgba(23,23,23,.22)">';
  const c=COLL[b.collection]||{c:'#3b3a36',em:'',n:''};const ts=Math.round((b.title.length>16?0.12:0.15)*w*(big?1.05:1));
  return '<div class="cover" role="img" aria-label="'+t+'" style="width:'+w+'px;height:'+h+'px;background:'+c.c+';box-shadow:0 14px 24px rgba(23,23,23,.22);padding:'+Math.round(h*.07)+'px '+Math.round(w*.08)+'px"><div class="meander"></div><div class="mid">'+(big?'<span style="font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#e8c98f">'+esc(c.n)+'</span>':'')+'<span class="t" style="font-size:'+ts+'px">'+t.replace(' / ','<br>')+'</span><span class="a" style="font-size:'+Math.max(10,Math.round(ts*.55))+'px">'+esc(author(b))+'</span></div><svg aria-hidden="true" viewBox="0 0 100 80" style="width:'+Math.round(w*.35)+'px;height:'+Math.round(w*.28)+'px;margin:0 auto">'+c.em+'</svg><div class="meander"></div></div>'};
 const chip=b=>{const s=ST[b.status]||['','#3b3a36'];return s[0]?'<span class="chip" style="background:'+s[1]+'">'+s[0]+'</span>':''};
@@ -61,4 +65,4 @@ document.querySelectorAll('[data-books]').forEach(el=>{if(el.nextElementSibling&
 const s=document.getElementById('summary');if(s){const put=()=>{if(!s.querySelector('.banco'))s.insertAdjacentHTML('beforeend',box('banco-cesta'))};put();new MutationObserver(put).observe(s,{childList:true})}
 let n=0;const f=()=>{const b=document.getElementById('buy')||document.getElementById('reserva');if(b){const pn=b.closest('.panel')||b;if(!pn.parentNode.querySelector('.banco-ficha'))pn.insertAdjacentHTML('afterend',box('banco-ficha'));return}if(++n<20)setTimeout(f,500)};if(/libro\.html/.test(location.pathname))f()}
 badge();renderLists();promo();banco();
-return{books,bySlug,buyable,reservable,price,author,cover,chip,specs,card,COLL,EXTRA,ST,esc,fmt,items,add,set,remove,clear,toast,checkout,realCover}})();
+return{books,bySlug,buyable,reservable,price,author,cover,chip,specs,card,COLL,EXTRA,ST,esc,fmt,items,add,set,remove,clear,toast,checkout,realCover,coverSrc}})();
