@@ -52,6 +52,9 @@
 </div></footer>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="assets/tienda.js"></script>
-<script>Tienda.clear()</script>
+<script>Tienda.clear()</script><script>(async()=>{const id=new URLSearchParams(location.search).get('pedido');if(!id||!/^cs_/.test(id))return;const k='aviso-'+id;try{if(localStorage.getItem(k))return}catch(e){}
+try{const r=await fetch('/api/pedido?id='+encodeURIComponent(id));if(!r.ok)return;const p=await r.json();const d=new FormData();d.append('access_key',window.W3K||'b809e8b6-4546-455b-a26d-f2e65d899891');d.append('subject','Nuevo pedido pagado con tarjeta · '+p.total+' · '+p.nombre);d.append('from_name','Tienda Editorial Teresina');if(p.email)d.append('replyto',p.email);
+d.append('Pedido Stripe',p.pedido);d.append('Fecha',p.fecha);d.append('Cliente',p.nombre);d.append('Email',p.email);d.append('Teléfono',p.telefono);d.append('Dirección de envío',p.direccion);d.append('Libros',p.lineas.join('\n'));d.append('Total pagado',p.total);
+const w=await fetch('https://api.web3forms.com/submit',{method:'POST',body:d,headers:{Accept:'application/json'}});const j=await w.json();if(j.success)try{localStorage.setItem(k,'1')}catch(e){}}catch(e){}})()</script>
 </body>
 </html>
