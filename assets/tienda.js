@@ -22,7 +22,7 @@ const price=b=>typeof b.price==='number'&&b.price>0?b.price:0;
 const buyable=b=>(b.status==='preventa'||b.status==='disponible')&&price(b)>0;
 const author=b=>b.authors&&b.authors.length?b.authors.join(', '):'';
 // Portadas definitivas servidas desde la web mientras no se suban a Sanity.
-const PORTADAS_WEB={'la-odisea':'/assets/portadas/la-odisea.jpg','de-amicitia-de-senectute':'/assets/portadas/de-amicitia-de-senectute.jpg'};
+const PORTADAS_WEB={'la-odisea':'/assets/portadas/la-odisea.jpg','de-amicitia-de-senectute':'/assets/portadas/de-amicitia-de-senectute.jpg?v=2'};
 const sanityCover=b=>b.coverUrl&&b.cover&&b.cover.indexOf(PORTADA_PROVISIONAL)!==0;
 const realCover=b=>!!(PORTADAS_WEB[b.slug]||sanityCover(b));
 const coverSrc=(b,w)=>sanityCover(b)?b.coverUrl+'?w='+w+'&fit=max&auto=format':PORTADAS_WEB[b.slug];
