@@ -1,0 +1,74 @@
+[
+  {
+    "title": "Autores republicanos romanos",
+    "slug": "autores-republicanos-romanos",
+    "price": 0,
+    "status": "en-edicion",
+    "collection": "clasicos-latinos",
+    "binding": "Tapa blanda",
+    "dimensions": "19x12",
+    "pages": null,
+    "isbn": null,
+    "publicationDate": null,
+    "synopsis": null,
+    "authors": [
+      "Poetas arcaicos latinos"
+    ],
+    "idioma": "es",
+    "cover": null
+  },
+  {
+    "title": "De Amicitia / De Senectute",
+    "slug": "de-amicitia-de-senectute",
+    "price": 0,
+    "status": "en-edicion",
+    "collection": "pensamiento",
+    "binding": "Tapa blanda económica",
+    "dimensions": "19x12",
+    "pages": null,
+    "isbn": null,
+    "publicationDate": null,
+    "synopsis": null,
+    "authors": [
+      "Marco Tulio Cicerón"
+    ],
+    "idioma": "es",
+    "cover": "/assets/portadas/de-amicitia-de-senectute.jpg?v=2"
+  },
+  {
+    "title": "El Banquete",
+    "slug": "el-banquete",
+    "price": 16,
+    "status": "preventa",
+    "collection": "clasicos-griegos",
+    "binding": null,
+    "dimensions": "19x12",
+    "pages": null,
+    "isbn": null,
+    "publicationDate": null,
+    "synopsis": null,
+    "authors": [
+      "Platón"
+    ],
+    "idioma": "es",
+    "cover": null
+  },
+  {
+    "title": "La Odisea",
+    "slug": "la-odisea",
+    "price": 22,
+    "status": "preventa",
+    "collection": "clasicos-griegos",
+    "binding": "Tapa blanda económica",
+    "dimensions": "19x12",
+    "pages": 560,
+    "isbn": null,
+    "publicationDate": "2027-01-01",
+    "synopsis": null,
+    "authors": [
+      "Homero"
+    ],
+    "idioma": "es",
+    "cover": "/assets/portadas/la-odisea.jpg"
+  }
+]
