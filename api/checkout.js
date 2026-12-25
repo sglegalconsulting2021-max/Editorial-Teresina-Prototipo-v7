@@ -1,5 +1,5 @@
 // Crea la sesión de pago de Stripe Checkout a partir de la cesta.
-// Los precios se leen de Sanity en el servidor: nunca se confía en los que envía el navegador.
+// Los precios se leen en el servidor del catálogo propio (assets/catalogo.json): nunca se confía en los que envía el navegador.
 // Variables de entorno en Vercel (Settings → Environment Variables):
 //   STRIPE_SECRET_KEY   clave secreta de Stripe (sk_live_… o sk_test_…). Obligatoria.
 //   SHIPPING_RATES      opcional. JSON con las tarifas de envío, importes en céntimos (si falta: 4,90 € península). Ejemplo:
@@ -7,7 +7,6 @@
 //   ALLOWED_COUNTRIES   opcional. Países de envío separados por comas (por defecto: ES).
 //   SITE_URL            opcional. Dirección pública de la web (por defecto: https://editorialteresina.es).
 //   STRIPE_TERMS        opcional. "1" para exigir en Stripe la aceptación de las condiciones (requiere configurar su URL en Stripe).
-const PID = '1espt2y0', DS = 'production';
 
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
@@ -28,24 +27,17 @@ module.exports = async (req, res) => {
   const slugs = Object.keys(merged).slice(0, 30);
   if (!slugs.length) return res.status(400).json({ error: 'cesta-vacia' });
 
-  const query = '*[_type in ["book","libro"] && slug.current in $slugs]{title,"slug":slug.current,price,status}';
-  const url = `https://${PID}.api.sanity.io/v2023-01-01/data/query/${DS}?query=${encodeURIComponent(query)}&%24slugs=${encodeURIComponent(JSON.stringify(slugs))}`;
-  // Precios desde Sanity; si no responde, desde la copia de seguridad del catálogo publicada con la web.
   const getJson = async (u, ms) => {
     const c = new AbortController(); const t = setTimeout(() => c.abort(), ms);
     try { const r = await fetch(u, { signal: c.signal }); if (!r.ok) throw new Error('http ' + r.status); return await r.json(); }
     finally { clearTimeout(t); }
   };
-  let books = null;
-  try { const j = await getJson(url, 8000); if (Array.isArray(j.result) && j.result.length) books = j.result; } catch (e) { console.error('Sanity:', e.message); }
-  if (!books) {
-    try {
-      const host = String(req.headers['x-forwarded-host'] || req.headers.host || 'www.editorialteresina.es').split(',')[0].trim();
-      const all = await getJson(`https://${host}/assets/catalogo-respaldo.json`, 8000);
-      books = (Array.isArray(all) ? all : []).filter(b => b && slugs.includes(b.slug));
-      console.error('Catálogo: usando copia de seguridad');
-    } catch (e) { return res.status(502).json({ error: 'catalogo-no-disponible' }); }
-  }
+  let books;
+  try {
+    const host = String(req.headers['x-forwarded-host'] || req.headers.host || 'www.editorialteresina.es').split(',')[0].trim();
+    const all = await getJson(`https://${host}/assets/catalogo.json`, 8000);
+    books = (Array.isArray(all) ? all : []).filter(b => b && slugs.includes(b.slug));
+  } catch (e) { console.error('Catálogo:', e.message); return res.status(502).json({ error: 'catalogo-no-disponible' }); }
 
   const site = (process.env.SITE_URL || 'https://editorialteresina.es').replace(/\/$/, '');
   const p = new URLSearchParams();
